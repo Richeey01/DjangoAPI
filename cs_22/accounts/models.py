@@ -5,7 +5,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 class UserManager(BaseUserManager):
     def create_user(self, username, password):
         if password is None:
-            raise TypeError("Superusers must have a password.")
+            raise TypeError("users must have a password.")
 
         user = self.model(username=username)
         user.set_password(password)

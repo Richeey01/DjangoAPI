@@ -11,3 +11,9 @@ class CommentSerializer(serializers.ModelSerializer):
 
     def get_account_name(self, obj):
         return obj.account.name
+
+
+class CommentCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ['text', 'post', 'account']

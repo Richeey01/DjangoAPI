@@ -33,22 +33,20 @@ class PostRetrieveAPIView(generics.RetrieveUpdateDestroyAPIView):
 class LikeAPIView(generics.ListCreateAPIView):
     queryset = Like.objects.all()
     serializer_class = LikeSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         try:
-            post = request.data['post']
-            account = request.data['account']
-
-            post = Post.objects.get(id=post)
-            account = Account.objects.get(id=account)
+            post_id = request.data['post']
+            post = Post.objects.get(id=post_id)
+            account = request.user  # берём из токена, не из запроса
             like_obj = Like.objects.filter(post=post, account=account).first()
         except Exception as e:
             return Response({"message": f"{e}"}, status=status.HTTP_400_BAD_REQUEST)
 
         if not like_obj:
             Like.objects.create(post=post, account=account)
+            return Response({"message": "Like was created"}, status=status.HTTP_201_CREATED)
         else:
             like_obj.delete()
-            return Response({"message": "Like was delete"}, status=status.HTTP_200_OK)
-
-        return Response({"message": f"Like was created"}, status=status.HTTP_201_CREATED)
+            return Response({"message": "Like was deleted"}, status=status.HTTP_200_OK)
